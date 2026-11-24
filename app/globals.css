@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px; /* sticky header offset */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-cream font-sans text-[17px] leading-relaxed text-forest antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-semibold tracking-tight;
+  }
+  :focus-visible {
+    outline: 3px solid #c9a04a;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em];
+  }
+  .h2 {
+    @apply text-[2.5rem] leading-[1.08] sm:text-5xl md:text-[3.25rem];
+  }
+
+  /* Primary CTA: gold with dark green text (AA contrast ≈ 5.4:1) */
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] px-6 py-3 text-base font-semibold transition duration-200;
+  }
+  .btn-primary {
+    @apply btn bg-gold text-forest hover:bg-gold-deep;
+  }
+  .btn-primary:hover {
+    animation: glow 1.6s ease-in-out infinite;
+  }
+  .btn-outline-light {
+    @apply btn border-2 border-cream/80 text-cream hover:bg-cream hover:text-forest;
+  }
+  .btn-outline-dark {
+    @apply btn border-2 border-forest text-forest hover:bg-forest hover:text-cream;
+  }
+
+  .placeholder-note {
+    @apply rounded-md border border-dashed border-gold-ink/50 bg-gold/10 px-2 py-0.5 italic;
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 160, 74, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(201, 160, 74, 0);
+  }
+}
+
+/* Scroll reveal (driven by components/RevealObserver.tsx) */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+  transition-delay: var(--delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Signature swirl: draws in when visible */
+.js .swirl-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.js .is-visible .swirl-path {
+  stroke-dashoffset: 0;
+}
+.js .grain-dot {
+  opacity: 0;
+  transition: opacity 0.6s ease 1.6s;
+}
+.js .is-visible .grain-dot {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .js .swirl-path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+  .js .grain-dot {
+    opacity: 1;
+    transition: none;
+  }
+  .btn-primary:hover {
+    animation: none;
+  }
+}
