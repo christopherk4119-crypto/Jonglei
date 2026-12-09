@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
-export const alt = `${site.name}, ${site.descriptor}`;
+export const alt = `${site.name}, Registered Massage Therapist in Calgary & Lethbridge`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -39,7 +39,7 @@ export default function OgImage() {
           Massage & Wellness
         </div>
         <div style={{ marginTop: 40, fontSize: 30, color: "#C9A04A" }}>
-          Swedish · Therapeutic · Deep Tissue · Hot Stone · Cupping, in Calgary, AB
+          Registered Massage Therapist · Calgary & Lethbridge · Direct billing
         </div>
       </div>
     ),

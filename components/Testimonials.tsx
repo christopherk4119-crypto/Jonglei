@@ -1,75 +1,79 @@
-import { site } from "@/lib/site";
-import { IconStar, IconExternal } from "./Icons";
+import { site, activeLocations } from "@/lib/site";
+import { IconStar } from "./Icons";
 import { GrainDots } from "./SwirlDivider";
 
 /**
- * Reviews: do NOT write review text. Paste real reviews word for word
- * (with first name + town and the client's permission) into `reviews` below.
+ * Real, named testimonials ONLY. Paste each client's words exactly, with permission.
+ * Clients who've agreed: Dylan M., Tom P., Leah J., Kylie E., Pete T. — text to be supplied.
+ * Never invent a testimonial. No Review/AggregateRating schema (manual-action risk) — plain text only.
  */
-const reviews: { quote: string; name: string; town: string }[] = [
-  { quote: "", name: "", town: "" },
-  { quote: "", name: "", town: "" },
-  { quote: "", name: "", town: "" },
+export const testimonials: { quote: string; name: string }[] = [
+  // { quote: "…exact words…", name: "Dylan M." },
 ];
 
+/** Renders only what's real: testimonial cards and/or the Google review count. */
 export function Testimonials() {
-  // Google review link not provided → falls back to Vagaro. // CONFIRM WITH CLIENT
-  const reviewLink = site.reviews.googleReviewUrl ?? site.reviews.url;
+  const counts = activeLocations().filter((l) => l.googleReviewCount);
+  if (!testimonials.length && !counts.length) return null;
 
   return (
-    <section id="reviews" className="bg-forest py-24 text-cream sm:py-28">
+    <section id="reviews" className={`bg-cream text-forest ${testimonials.length ? "py-20 sm:py-28" : "py-16 sm:py-20"}`}>
       <div className="container-x">
         <div className="mx-auto max-w-2xl text-center" data-reveal>
-          <p className="eyebrow text-gold">
-            <GrainDots /> Kind words
+          <p className="eyebrow text-gold-ink">
+            <GrainDots /> Reviews
           </p>
-          <h2 className="h2">What Clients Say</h2>
-          <a
-            href={site.reviews.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-5 py-2 text-sm font-semibold text-cream hover:bg-gold/20"
-          >
-            <span className="flex text-gold" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <IconStar key={i} />
-              ))}
-            </span>
-            {site.reviews.rating} on {site.reviews.platform}
-            <span className="font-normal text-cream/70">
-              · {site.reviews.count} review{site.reviews.count === 1 ? "" : "s"}
-            </span>
-            <IconExternal className="h-3.5 w-3.5" />
-          </a>
+          <h2 className="h2">What clients say</h2>
+          <ul className="mt-6 flex flex-wrap justify-center gap-3">
+            {counts.map((l) => {
+              const badge = (
+                <>
+                  <span className="flex text-gold" aria-hidden="true">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <IconStar key={i} />
+                    ))}
+                  </span>
+                  {l.googleReviewCount} five-star Google reviews · {l.city}
+                </>
+              );
+              const cls =
+                "inline-flex min-h-[44px] items-center gap-2 rounded-full bg-forest px-5 py-2 text-sm font-semibold text-cream";
+              return (
+                <li key={l.slug}>
+                  {l.gbpUrl ? (
+                    <a href={l.gbpUrl} target="_blank" rel="noopener noreferrer" className={`${cls} hover:bg-forest-soft`}>
+                      {badge}
+                    </a>
+                  ) : (
+                    <p className={cls}>{badge}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        <ul className="mt-14 grid gap-6 md:grid-cols-3">
-          {reviews.map((r, i) => (
-            <li
-              key={i}
-              data-reveal
-              style={{ ["--delay" as string]: `${i * 120}ms` }}
-              className="flex flex-col rounded-xl border border-cream/10 bg-forest-soft/60 p-7"
-            >
-              <span aria-hidden="true" className="font-serif text-6xl leading-none text-gold/70">
-                &ldquo;
-              </span>
-              <blockquote className="mt-2 flex-1 text-cream/75 italic">
-                {r.quote || "[Customer review coming soon]"}
-              </blockquote>
-              <p className="mt-6 border-t border-cream/10 pt-4 text-sm text-cream/60">
-                {r.name ? `${r.name}, ${r.town}` : " "}
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-12 flex justify-center" data-reveal>
-          <a href={reviewLink} target="_blank" rel="noopener noreferrer" className="btn-outline-light">
-            Been in for a session? Leave a review <IconExternal />
-          </a>
-        </div>
+        {testimonials.length > 0 && (
+          <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((r, i) => (
+              <li
+                key={r.name}
+                data-reveal
+                style={{ ["--delay" as string]: `${(i % 3) * 120}ms` }}
+                className="flex flex-col rounded-xl bg-forest p-7 text-cream shadow-soft"
+              >
+                <span aria-hidden="true" className="font-serif text-6xl leading-none text-gold/70">
+                  &ldquo;
+                </span>
+                <blockquote className="mt-2 flex-1 text-cream/90">{r.quote}</blockquote>
+                <p className="mt-6 border-t border-cream/10 pt-4 font-semibold">{r.name}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
 }
+
+export const reviewCountTotal = () => site.locations.reduce((n, l) => n + (l.googleReviewCount ?? 0), 0);

@@ -1,6 +1,12 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { abs } from "@/lib/site";
+import { routes } from "@/lib/routes";
 
+/** Generated from the route list, with real content dates (not build time). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site.url, lastModified: new Date(), changeFrequency: "monthly", priority: 1 }];
+  return routes().map((r) => ({
+    url: abs(r.path),
+    lastModified: r.lastModified,
+    priority: r.priority,
+  }));
 }

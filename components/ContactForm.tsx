@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { site } from "@/lib/site";
+import { site, primaryBookingUrl } from "@/lib/site";
+import { trackEvent } from "./Analytics";
 
-// REPLACE WITH YOUR FORM ENDPOINT
-// e.g. "https://formspree.io/f/xxxxxxxx" (free Formspree plan is fine for this form).
-// While empty, submitting opens the visitor's email app with the message pre-filled.
-const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+// REPLACE WITH YOUR FORM ENDPOINT via NEXT_PUBLIC_FORM_ENDPOINT (e.g. https://formspree.io/f/xxxxxxxx).
+// The /contact page only renders this form when an endpoint is set.
+const FORM_ENDPOINT = site.formEndpoint;
 
 type Errors = Partial<Record<"name" | "email" | "phone" | "message", string>>;
 
@@ -43,23 +43,6 @@ export function ContactForm() {
     const name = String(fd.get("name")).trim();
     setFirstName(name.split(/\s+/)[0]);
 
-    if (!FORM_ENDPOINT) {
-      const body = [
-        `Name: ${name}`,
-        `Email: ${fd.get("email")}`,
-        `Phone: ${fd.get("phone") || "-"}`,
-        `Service: ${fd.get("service")}`,
-        "",
-        String(fd.get("message")),
-      ].join("\n");
-      window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(
-        `Website enquiry from ${name}`,
-      )}&body=${encodeURIComponent(body)}`;
-      setStatus("sent");
-      form.reset();
-      return;
-    }
-
     setStatus("sending");
     try {
       const res = await fetch(FORM_ENDPOINT, {
@@ -68,6 +51,7 @@ export function ContactForm() {
         body: fd,
       });
       if (!res.ok) throw new Error(String(res.status));
+      trackEvent("generate_lead", { form: "contact" });
       setStatus("sent");
       form.reset();
     } catch {
@@ -80,12 +64,12 @@ export function ContactForm() {
       <div role="status" className="rounded-xl bg-cream p-8 text-forest shadow-soft">
         <p className="font-serif text-3xl font-semibold">Thank you{firstName ? `, ${firstName}` : ""}!</p>
         <p className="mt-3 text-forest/80">
-          Your message is on its way to me. I&rsquo;ll reply by email as soon as I can. If you&rsquo;re ready to pick
-          a time, you can book directly on Vagaro.
+          Your message is on its way to me. I&rsquo;ll get back to you as soon as I can. If you&rsquo;re ready to pick
+          a time, you can book online right now.
         </p>
-        <p className="mt-3 font-serif text-xl italic">&mdash; {site.owner.firstName}</p>
-        <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary mt-6">
-          Book Now <span className="sr-only">(opens Vagaro in a new tab)</span>
+        <p className="mt-3 font-serif text-xl italic">&mdash; {site.ownerFirstName}</p>
+        <a href={primaryBookingUrl()} target="_blank" rel="noopener noreferrer" data-track="book_click" className="btn-primary mt-6">
+          Book Now <span className="sr-only">(opens booking page in a new tab)</span>
         </a>
       </div>
     );
@@ -155,7 +139,7 @@ export function ContactForm() {
           <select id="service" name="service" defaultValue="Not sure yet" className={`${field} ${ok}`}>
             <option>Not sure yet</option>
             {site.services.map((s) => (
-              <option key={s.id}>{s.name}</option>
+              <option key={s.slug}>{s.name}</option>
             ))}
             <option>Other</option>
           </select>
@@ -178,16 +162,16 @@ export function ContactForm() {
 
       {status === "error" && (
         <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-800">
-          Sorry, something went wrong sending that. Please email me directly at{" "}
-          <a className="font-semibold underline" href={`mailto:${site.email}`}>
-            {site.email}
+          Sorry, something went wrong sending that. Please call me at{" "}
+          <a className="font-semibold underline" href={`tel:${site.phoneRaw}`} data-track="phone_click">
+            {site.phone}
           </a>
           .
         </p>
       )}
 
       <button type="submit" disabled={status === "sending"} className="btn-primary mt-6 w-full text-lg disabled:opacity-60">
-        {status === "sending" ? "Sending…" : `Send My Message to ${site.owner.firstName}`}
+        {status === "sending" ? "Sending…" : `Send My Message to ${site.ownerFirstName}`}
       </button>
       <p className="mt-3 text-center text-sm text-forest/60">
         Want to book right away? Use the Book Now button. It&rsquo;s the quickest way.

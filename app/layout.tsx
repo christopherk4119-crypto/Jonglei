@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
-import { site } from "@/lib/site";
+import { site, activeLocations, locationPath } from "@/lib/site";
+import { Header } from "@/components/Header";
+import { Logo } from "@/components/Logo";
+import { Footer } from "@/components/Footer";
+import { MobileCallBar } from "@/components/MobileCallBar";
+import { PromoBanner } from "@/components/PromoBanner";
+import { RevealObserver } from "@/components/RevealObserver";
+import { Analytics } from "@/components/Analytics";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -12,27 +19,15 @@ const serif = Cormorant_Garamond({
 });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
-const title = "Jonglei Massage | Swedish & Deep Tissue Massage Calgary";
-const description =
-  "Jonglei Massage & Wellness: Swedish relaxation, therapeutic, deep tissue and hot stone massage, plus cupping, in Calgary, AB. Book online.";
-// No phone yet. Add it to the description when available. // CONFIRM WITH CLIENT
+/** Re-render hourly so date-driven bits (promo banner) switch on their own. */
+export const revalidate = 3600;
 
+/** Site-wide defaults only. Every page sets its own title, description and canonical. */
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title,
-  description,
-  keywords: [...site.keywords],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "en_CA",
-    url: site.url,
-    siteName: site.name,
-    title,
-    description,
-  },
-  twitter: { card: "summary_large_image", title, description },
-  robots: { index: true, follow: true },
+  metadataBase: new URL(site.domain),
+  title: site.name,
+  applicationName: site.name,
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
@@ -41,14 +36,35 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const headScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('promo-dismissed'))d.classList.add('promo-dismissed')}catch(e){}})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const nav = [
+    { href: "/services", label: "Services" },
+    ...activeLocations().map((l) => ({ href: locationPath(l), label: l.city })),
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
+  ];
   return (
     <html lang="en-CA" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
-        {/* Enables scroll-reveal styles only when JS runs, so content is never hidden without it. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-forest"
+        >
+          Skip to content
+        </a>
+        <PromoBanner />
+        <Header logo={<Logo />} nav={nav} />
+        <main id="main">{children}</main>
+        <Footer />
+        <MobileCallBar />
+        <RevealObserver />
+        <Analytics id={site.analytics.ga4Id} />
+      </body>
     </html>
   );
 }

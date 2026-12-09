@@ -3,13 +3,13 @@
  * two cream cupped hands rising like leaves, a flowing swirl,
  * a sorghum stalk with golden grains, framed by two cream arcs.
  *
- * // REPLACE WITH LOGO PNG — transparent background
- * When the real logo is ready, save it as /public/logo.png (200x80 slot)
- * and set USE_PNG_LOGO = true below.
+ * REAL LOGO: save it as /public/logo.svg (cream/light version, fits a 200x80 slot).
+ * It's picked up automatically at build time — no code change.
  */
-import Image from "next/image";
+import fs from "node:fs";
+import path from "node:path";
 
-const USE_PNG_LOGO = false;
+const HAS_LOGO_FILE = fs.existsSync(path.join(process.cwd(), "public", "logo.svg"));
 
 export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
   return (
@@ -43,10 +43,9 @@ export function LogoMark({ className = "h-11 w-11" }: { className?: string }) {
 }
 
 export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
-  if (USE_PNG_LOGO) {
-    return (
-      <Image src="/logo.png" alt="Jonglei Massage & Wellness" width={200} height={80} className="h-14 w-auto" />
-    );
+  if (HAS_LOGO_FILE) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src="/logo.svg" alt="Jonglei Massage & Wellness" width={200} height={80} className="h-14 w-auto" />;
   }
   const text = tone === "light" ? "text-cream" : "text-forest";
   return (

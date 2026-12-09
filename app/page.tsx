@@ -1,103 +1,57 @@
-import { Header } from "@/components/Header";
+import { site, activeLocations, cityList } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { businessSchema, personSchema, websiteSchema, graph } from "@/lib/schema";
+import { JsonLd } from "@/components/Seo";
 import { Hero } from "@/components/Hero";
-import { ValueStrip } from "@/components/ValueStrip";
-import { FeaturedService } from "@/components/FeaturedService";
+import { MeetNya } from "@/components/Story";
+import { ForYouIf } from "@/components/ForYouIf";
 import { Services } from "@/components/Services";
 import { FirstVisit } from "@/components/FirstVisit";
-import { Story } from "@/components/Story";
 import { Testimonials } from "@/components/Testimonials";
-import { ServiceArea } from "@/components/ServiceArea";
-import { FAQ } from "@/components/FAQ";
-import { Contact } from "@/components/Contact";
-import { Footer } from "@/components/Footer";
-import { MobileCallBar } from "@/components/MobileCallBar";
-import { RevealObserver } from "@/components/RevealObserver";
-import { site } from "@/lib/site";
-import { faqs } from "@/lib/faq";
+import { LocationCards, InsurerList, FinalCTA } from "@/components/Blocks";
+import { GrainDots } from "@/components/SwirlDivider";
 
-function JsonLd() {
-  const business: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    // schema.org has no dedicated massage type; HealthAndBeautyBusiness is the closest fit.
-    "@type": "HealthAndBeautyBusiness",
-    name: site.name,
-    alternateName: "Jonglei Massage And Wellness",
-    url: site.url,
-    image: `${site.url}/opengraph-image`,
-    founder: { "@type": "Person", name: site.owner.name },
-    email: site.email, // CONFIRM WITH CLIENT (bortown.ca domain)
-    // telephone: "+1XXXXXXXXXX", // CONFIRM WITH CLIENT (not provided)
-    // openingHours: ["Mo-Fr 10:00-19:00"], // CONFIRM WITH CLIENT
-    address: {
-      "@type": "PostalAddress",
-      // streetAddress: "", // CONFIRM WITH CLIENT
-      addressLocality: site.location.city,
-      addressRegion: site.location.region,
-      addressCountry: site.location.country,
-    },
-    areaServed: site.serviceAreas.map((a) => ({ "@type": "City", name: a })),
-    sameAs: [site.bookingUrl, ...site.social.map((s) => s.url)],
-    potentialAction: { "@type": "ReserveAction", target: site.bookingUrl },
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: "Massage services",
-      itemListElement: site.services.map((s) => ({
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: s.name, description: s.description },
-      })),
-    },
-    // aggregateRating intentionally omitted: Google disallows self-serving review markup
-    // for LocalBusiness, and 1 review is too thin to mark up anyway.
-  };
-  if (site.phone) business.telephone = site.phone.tel;
-  if (site.openingHoursSchema) business.openingHours = site.openingHoursSchema;
+// 54 chars. Homepage owns the brand name.
+const title = "Jonglei Massage & Wellness | RMT Calgary & Lethbridge";
+const description = `Registered Massage Therapist in ${cityList()}. Swedish, deep tissue, hot stone & cupping. Direct billing available. Call ${site.phone}.`;
 
-  const faq = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs
-      .filter((f) => f.confirmed)
-      .map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify([business, faq]).replace(/</g, "\\u003c") }}
-    />
-  );
-}
+export const metadata = pageMetadata({ title, description, path: "/" });
 
 export default function Home() {
   return (
     <>
-      <JsonLd />
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-gold focus:px-4 focus:py-2 focus:text-forest"
-      >
-        Skip to content
-      </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <ValueStrip />
-        <FeaturedService />
-        <Services />
-        <FirstVisit />
-        <Story />
-        <Testimonials />
-        <ServiceArea />
-        <FAQ />
-        <Contact />
-      </main>
-      <Footer />
-      <MobileCallBar />
-      <RevealObserver />
+      <JsonLd data={graph(websiteSchema(), personSchema(), ...activeLocations().map(businessSchema))} />
+      {/* Above the fold: promise, Book Now, phone, direct billing, address + hours */}
+      <Hero />
+      {/* 1. Meet Nya */}
+      <MeetNya />
+      {/* 2. This is for you if… */}
+      <ForYouIf />
+      {/* 3. Location cards */}
+      <section id="locations" className="bg-cream py-20 sm:py-24">
+        <div className="container-x">
+          <div className="mx-auto max-w-2xl text-center" data-reveal>
+            <p className="eyebrow text-gold-ink">
+              <GrainDots /> Locations
+            </p>
+            <h2 className="h2">Where to find me</h2>
+          </div>
+          <div className="mt-12">
+            <LocationCards />
+          </div>
+          <div className="mt-10 flex justify-center">
+            <InsurerList />
+          </div>
+        </div>
+      </section>
+      {/* 4. Services */}
+      <Services />
+      {/* 5. First visit */}
+      <FirstVisit />
+      {/* 6. Reviews (real only) */}
+      <Testimonials />
+      {/* 7. Final CTA */}
+      <FinalCTA heading="Book your massage" />
     </>
   );
 }

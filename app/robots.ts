@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { abs } from "@/lib/site";
 
+/** User-Agent: *, Allow: /, one Sitemap line on the canonical host. No Host line, no Disallow. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: "*", allow: "/" }, sitemap: `${site.url}/sitemap.xml` };
+  return { rules: { userAgent: "*", allow: "/" }, sitemap: abs("/sitemap.xml") };
 }

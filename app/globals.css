@@ -118,3 +118,8 @@
     animation: none;
   }
 }
+
+/* Promo banner dismissed this session (class set by inline script before paint) */
+.promo-dismissed #promo-banner {
+  display: none;
+}

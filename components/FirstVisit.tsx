@@ -1,16 +1,18 @@
-import { site, mailto } from "@/lib/site";
+import { site } from "@/lib/site";
 import { SwirlDivider, GrainDots } from "./SwirlDivider";
+import { BookButton, CallButton } from "./Cta";
+import { FirstVisitOffer } from "./Blocks";
 
 const steps = [
   {
     emoji: "🗓️",
-    title: "Book what feels right",
-    body: "Choose a service and time on Vagaro. If you're unsure which massage to pick, email me first and we'll figure it out.",
+    title: "Book online",
+    body: "Pick a service and a time on the booking page. If you're not sure which massage to choose, call me first and we'll work it out.",
   },
   {
     emoji: "💬",
     title: "We talk before we start",
-    body: "A few quick questions about how you're feeling and what you'd like from the session. Nothing complicated.",
+    body: "A few questions about what's bothering you, your health history and the pressure you like. Nothing complicated.",
   },
   {
     emoji: "🤲",
@@ -19,23 +21,23 @@ const steps = [
   },
   {
     emoji: "🌿",
-    title: "Take your time after",
-    body: "There's no rush to jump up. Sit for a moment, have some water and head out feeling settled.",
+    title: "Simple aftercare",
+    body: "Before you go, I'll share a few tips for the next day or two. There's no rush to jump up off the table.",
   },
 ];
 
-/** Differentiator section: "What to Expect at Your First Visit" */
+/** "What to expect at your first visit" — first-timer anxiety is the main reason people don't book. */
 export function FirstVisit() {
   return (
-    <section id="first-visit" className="bg-sage py-24 sm:py-28">
+    <section id="first-visit" className="bg-sage py-20 sm:py-28">
       <div className="container-x">
         <div className="mx-auto max-w-2xl text-center" data-reveal>
           <p className="eyebrow text-gold-ink">
             <GrainDots /> New here?
           </p>
-          <h2 className="h2">What to Expect at Your First Visit</h2>
+          <h2 className="h2">What to expect at your first visit</h2>
           <p className="mt-5 text-lg text-forest/80">
-            First appointments can feel like a lot of unknowns. Here&rsquo;s what actually happens.
+            First appointments come with a lot of unknowns. Here&rsquo;s what actually happens.
           </p>
         </div>
 
@@ -57,16 +59,18 @@ export function FirstVisit() {
           ))}
         </ol>
 
-        <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
-          <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-            Book Your First Visit <span className="sr-only">(opens Vagaro in a new tab)</span>
-          </a>
-          <a href={mailto} className="btn-outline-dark">
-            Ask a Question First
-          </a>
+        <div className="mt-12">
+          <FirstVisitOffer />
         </div>
 
-        <SwirlDivider tone="forest" className="mt-20" />
+        {!site.firstVisit.fromPrice && (
+          <div className="mt-12 flex flex-col justify-center gap-3 sm:flex-row" data-reveal>
+            <BookButton label="Book your first visit" />
+            <CallButton variant="outline-dark" />
+          </div>
+        )}
+
+        <SwirlDivider tone="forest" className="mt-16" />
       </div>
     </section>
   );

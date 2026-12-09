@@ -1,4 +1,4 @@
-import type { Service } from "@/lib/site";
+type IconName = "leaf" | "hands" | "layers" | "stone" | "cup";
 
 type P = { className?: string };
 const base = {
@@ -89,7 +89,7 @@ export const IconExternal = ({ className = "h-4 w-4" }: P) => (
   </svg>
 );
 
-export function ServiceIcon({ icon, className }: { icon: Service["icon"]; className?: string }) {
+export function ServiceIcon({ icon, className }: { icon: IconName; className?: string }) {
   const map = { leaf: IconLeaf, hands: IconHands, layers: IconLayers, stone: IconStone, cup: IconCup };
   const C = map[icon];
   return <C className={className} />;

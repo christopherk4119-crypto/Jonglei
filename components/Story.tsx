@@ -1,65 +1,46 @@
-import Image from "next/image";
-import { site, mailto } from "@/lib/site";
+import { site } from "@/lib/site";
+import { BookButton } from "./Cta";
+import { BrandImage } from "./BrandImage";
 import { GrainDots } from "./SwirlDivider";
 
-/**
- * "The Story Behind Jonglei": PLACEHOLDER COPY ONLY.
- * // CONFIRM WITH CLIENT: replace the bracketed text with Nyamiti's own story
- * (what the name Jonglei means to her, how she came to massage, her training).
- * Do NOT publish an invented backstory.
- */
-export function Story() {
-  return (
-    <section id="story" className="bg-cream py-24 sm:py-28">
-      <div className="container-x grid items-center gap-12 md:grid-cols-2 md:gap-16">
-        <div className="relative" data-reveal>
-          <div className="overflow-hidden rounded-xl shadow-lift">
-            <Image
-              src="/images/about-spa-detail.jpg"
-              alt="A rolled white towel, reed diffuser and fresh greenery on a bright, clean surface"
-              width={1000}
-              height={1250}
-              sizes="(min-width: 768px) 45vw, 100vw"
-              className="h-auto w-full object-cover"
-            />
-          </div>
-          <div className="absolute -bottom-6 -right-3 hidden rounded-xl bg-forest px-6 py-4 text-cream shadow-lift sm:block">
-            <p className="font-serif text-2xl">{site.owner.name}</p>
-            <p className="text-sm text-cream/75">Owner, {site.name}</p>
-          </div>
-        </div>
+/** Her own words (lightly edited: "Bor Town" → "Jonglei", first person). Do not invent biography. */
+export const storyFull = [
+  // CONFIRM WITH CLIENT: the Bor → Jonglei connection (Jonglei is the state; Bor its capital). We don't assert it.
+  "I founded Jonglei Massage & Wellness in memory of a legacy of courage and healing. I named my practice in honour of Bor, the South Sudanese town my father dedicated his life to defending. For me, it is more than a name. It represents unity, resilience, and the belief that true healing begins when pain is released with care and dignity.",
+  "Through massage therapy, I carry this vision forward, creating a space where stress, tension and trauma can be lifted. Each session is guided by the belief that healing must be both physical and emotional: restoring balance with dignity, respect, and a human touch.",
+];
 
+export const mission =
+  "My mission is simple: to heal. Many people carry stress, pain, and even unspoken trauma in their bodies, and too often it goes untouched. Through skilled hands and a caring presence, I create a space where that weight can be released. Every session is rooted in dignity, compassion, and cultural tradition, blending the wisdom of African practices with professional massage therapy.";
+
+/** Homepage "Meet Nya" — first person, credentials high on the page. */
+export function MeetNya() {
+  const years = site.yearsExperience;
+  return (
+    <section id="meet-nya" className="bg-cream py-20 sm:py-28">
+      <div className="container-x grid items-center gap-12 md:grid-cols-2 md:gap-16">
+        <div data-reveal>
+          <BrandImage src={site.images.nya.src} alt={site.images.nya.alt} />
+        </div>
         <div data-reveal>
           <p className="eyebrow text-gold-ink">
-            <GrainDots /> About
+            <GrainDots /> Meet {site.ownerFirstName}
           </p>
-          <h2 className="h2">The Story Behind Jonglei</h2>
-          <p className="mt-6 text-lg">
-            Hi, I&rsquo;m {site.owner.firstName}. I run {site.name} on my own, so when you book, you&rsquo;re
-            booking with me.
+          <h2 className="h2">
+            I&rsquo;m {site.ownerFirstName}, a {site.jobTitle}
+            {years ? ` with ${years} years of experience` : ""}.
+          </h2>
+          <p className="mt-4 font-semibold text-gold-ink">{site.credentials}</p>
+          <p className="mt-6 text-lg text-forest/85">{storyFull[0]}</p>
+          <p className="mt-4 text-forest/80">
+            When you book, you&rsquo;re booking with me. Read{" "}
+            <a href="/about" className="font-semibold text-forest underline underline-offset-4 hover:text-gold-ink">
+              the story behind Jonglei
+            </a>
+            .
           </p>
-          <div className="mt-5 space-y-4 text-forest/80">
-            <p>
-              <span className="placeholder-note">
-                [Story coming soon: what the name &ldquo;Jonglei&rdquo; means to {site.owner.firstName} and why she
-                chose it.]
-              </span>
-            </p>
-            <p>
-              <span className="placeholder-note">
-                [Coming soon: how {site.owner.firstName} came to massage, her training and what she loves about the
-                work.]
-              </span>
-            </p>
-          </div>
-          <p className="mt-6 font-serif text-2xl italic text-forest">&ldquo;{site.tagline}&rdquo;</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
-              Book with {site.owner.firstName} <span className="sr-only">(opens Vagaro in a new tab)</span>
-            </a>
-            <a href={mailto} className="btn-outline-dark">
-              Say Hello
-            </a>
+          <div className="mt-8">
+            <BookButton label={`Book with ${site.ownerFirstName}`} />
           </div>
         </div>
       </div>
