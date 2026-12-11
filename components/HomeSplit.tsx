@@ -23,9 +23,8 @@ import { storyFull } from "./Story";
  * Every fact comes from lib/site.ts; a missing fact hides its block rather than showing a placeholder.
  */
 
-/** Hero: forest left with the H1 and Book Now; gold right panel with first-visit price, phone, direct billing. */
+/** Hero: forest left with the H1 and Book Now; gold right panel with phone and direct billing. */
 export function SplitHero() {
-  const fv = site.firstVisit.fromPrice;
   return (
     <section id="top" className="flex flex-col lg:flex-row lg:min-h-[calc(100svh-76px)]">
       <div className="flex flex-1 basis-[60%] flex-col justify-center bg-forest px-5 py-16 text-cream sm:px-8 sm:py-20 lg:px-16 xl:px-20">
@@ -50,24 +49,12 @@ export function SplitHero() {
       </div>
 
       <div className="flex basis-[40%] flex-col justify-center gap-8 bg-gold px-5 py-14 text-forest sm:px-8 lg:px-12 xl:px-14">
-        {fv != null && (
-          <>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em]">New clients</p>
-              <p className="mt-1 font-serif text-6xl font-semibold leading-none tracking-tight xl:text-7xl">
-                From {money(fv)}
-              </p>
-              <p className="mt-2 text-lg">for your first visit</p>
-            </div>
-            <hr className="border-forest/30" />
-          </>
-        )}
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em]">Call to book</p>
           <a
             href={tel}
             data-track="phone_click"
-            className="mt-1 inline-block font-serif text-4xl font-semibold tracking-tight underline-offset-4 hover:underline xl:text-5xl"
+            className="mt-1 inline-block whitespace-nowrap font-serif text-4xl font-semibold tracking-tight underline-offset-4 hover:underline sm:text-5xl lg:text-4xl xl:text-5xl 2xl:text-6xl"
           >
             {site.phone}
           </a>
